@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ダッシュ！たまごどろぼう</title>
-<meta name="claude:search" content="見下ろし型2Dのブラウザゲーム。15のステージからたまごを盗み、番人から逃げて基地へ持ち帰り、孵化したペットにコインを稼がせるタイクーン。トレッドミルやくつでスピードを育てる。キーボードとタッチの両方で遊べる、図鑑あつめと、ときどき現れるにじいろたまご、お金が2倍になるリバース（転生）、ミッション、ジェム強化、ペット合体のやり込みもある、カラフルな子ども向け。Egg stealing speed tycoon game.">
+<meta name="claude:search" content="見下ろし型2Dのブラウザゲーム。20のステージからたまごを盗み、番人から逃げて基地へ持ち帰り、孵化したペットにコインを稼がせるタイクーン。トレッドミルやくつでスピードを育てる。キーボードとタッチの両方で遊べる、図鑑あつめと、ときどき現れるにじいろたまご、お金が2倍になるリバース（転生）、ミッション、ジェム強化、ペット合体のやり込みもある、カラフルな子ども向け。Egg stealing speed tycoon game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800;900&display=swap">
 <style>
@@ -146,10 +146,15 @@ const ZONES=[
  {n:'クリスタル',c:['#4b3aa8','#43339b'],out:'#1f1660',egg:['#a8fff4','#d04bff'],g:'🗿',gn:'ゴーレムの ばんにん',gs:8.6,cnt:2,mul:2048,odds:[0,6,41,53]},
  {n:'まおうじょう',c:['#5c1f3d','#521a36'],out:'#26091b',egg:['#ff5a7a','#2a0a1c'],g:'😈',gn:'まおう',gs:9.4,cnt:2,mul:4096,odds:[0,4,39,57]},
  {n:'じかん',c:['#1f8a86','#1b7f7b'],out:'#0a4745',egg:['#fff3d0','#0d8f8a'],g:'⏰',gn:'とけいの ばんにん',gs:10.2,cnt:2,mul:8192,odds:[0,2,36,62]},
- {n:'おうごん',c:['#ffd44a','#f9c937'],out:'#c07c00',egg:['#fff7c9','#ff9f1c'],g:'🐉',gn:'りゅうおう',gs:11,cnt:2,mul:16384,odds:[0,0,30,70]}];
+ {n:'おうごん',c:['#ffd44a','#f9c937'],out:'#c07c00',egg:['#fff7c9','#ff9f1c'],g:'🐉',gn:'りゅうおう',gs:11,cnt:2,mul:16384,odds:[0,0,30,70]},
+ {n:'ネオン',c:['#2a1b52','#241748'],out:'#0d0726',egg:['#3df5ff','#ff3dbb'],g:'🚓',gn:'パトカーの ばんにん',gs:12.2,cnt:2,mul:32768,odds:[0,0,27,73]},
+ {n:'おまつり',c:['#e8674a','#dd5c40'],out:'#8c2420',egg:['#fff4d6','#e8302a'],g:'👺',gn:'てんぐの ばんにん',gs:13.5,cnt:2,mul:65536,odds:[0,0,24,76]},
+ {n:'おもちゃ',c:['#8fe3c8','#82d9bd'],out:'#3a9c8a',egg:['#ffe14d','#2f7bff'],g:'🧸',gn:'おおきな くまさん',gs:15,cnt:2,mul:131072,odds:[0,0,21,79]},
+ {n:'ブラックホール',c:['#1b1530','#17112a'],out:'#07040f',egg:['#8a5cff','#ff8a1f'],g:'👽',gn:'エイリアンの ばんにん',gs:16.7,cnt:2,mul:262144,odds:[0,0,18,82]},
+ {n:'でんせつ',c:['#f4efff','#e9e0ff'],out:'#9a7be0',egg:['#fff8d8','#b465ff'],g:'🦹',gn:'でんせつの ばんにん',gs:18.5,cnt:2,mul:524288,odds:[0,0,15,85]}];
 const NZ=ZONES.length, RARE_WAIT=[35,70]; // にじいろたまごが でるまでの びょうすう
 // ×5までは そのまま。それより はやい分は 画面で あそべるように ゆるやかにする（プレイヤーも番人も おなじ式）
-const pxs=m=>BASE_SPD*(m<=5?m:m<=12.7?5+(m-5)*.4:8.08+(m-12.7)*.1);
+const pxs=m=>BASE_SPD*(m<=5?m:m<=12.7?5+(m-5)*.4:m<=20?8.08+(m-12.7)*.3:10.27+(m-20)*.03);
 const RAR=[{n:'コモン',c:'#5f8f3e',b:'#eaf7df'},{n:'レア',c:'#1f7fe0',b:'#def0ff'},{n:'エピック',c:'#a033e0',b:'#f4e2ff'},{n:'レジェンダリー',c:'#e88a00',b:'#fff0c2'},{n:'シークレット',c:'#e0287d',b:'#ffe0f0'}];
 const PETS=[
  {n:'ヒヨコ',e:'🐤',r:0,i:1},{n:'ニワトリ',e:'🐔',r:0,i:2},{n:'ハムスター',e:'🐹',r:0,i:2},{n:'カエル',e:'🐸',r:0,i:3},
@@ -164,16 +169,19 @@ const PETS=[
  {n:'ハリネズミ',e:'🦔',r:1,i:11,only:0},{n:'ラクダ',e:'🐫',r:1,i:12,only:1},{n:'ウシ',e:'🐮',r:1,i:8},{n:'サル',e:'🐵',r:1,i:9},{n:'アライグマ',e:'🦝',r:1,i:10},{n:'ゾウ',e:'🐘',r:1,i:12},
  {n:'キリン',e:'🦒',r:2,i:38},{n:'トラ',e:'🐯',r:2,i:42},{n:'イルカ',e:'🐬',r:2,i:46},{n:'ゆきだるま',e:'⛄',r:2,i:52,only:2},{n:'ひのたま',e:'🔥',r:2,i:54,only:3},{n:'ながれぼし',e:'💫',r:2,i:56,only:4},
  {n:'ゆめの もくば',e:'🎠',r:3,i:230},{n:'にんぎょ',e:'🧜',r:3,i:260},
- {n:'てんし',e:'👼',r:4,i:900},{n:'おつきさま',e:'🌝',r:4,i:1200},{n:'スターキング',e:'🌟',r:4,i:1300}];
+ {n:'てんし',e:'👼',r:4,i:900},{n:'おつきさま',e:'🌝',r:4,i:1200},{n:'スターキング',e:'🌟',r:4,i:1300},
+ {n:'ダンスプードル',e:'🐩',r:3,i:420,only:15},{n:'おまつり きんぎょ',e:'🐠',r:3,i:440,only:16},{n:'おふろアヒル',e:'🦆',r:3,i:460,only:17},{n:'ギャラクシーイカ',e:'🦑',r:3,i:480,only:18},{n:'でんせつの チョウ',e:'🦋',r:3,i:550,only:19}];
 const ITEMS=[{n:'スピードシューズ',e:'👟',m:1.5,p:400},{n:'エナジードリンク',e:'🥤',m:2,p:8000},{n:'ローラースケート',e:'🛼',m:2.5,p:120000},{n:'ロケットブーツ',e:'🚀',m:3,p:1500000},{n:'ジェットスケボー',e:'🛹',m:4,p:4e7},{n:'まほうの くつした',e:'🧦',m:5,p:1.5e9},{n:'UFOシューズ',e:'🛸',m:6,p:4e10},{n:'にじいろスニーカー',e:'🌈',m:7,p:1e12},{n:'すいせいボード',e:'☄️',m:8,p:5e13},{n:'じくうブーツ',e:'⏳',m:10,p:2e15}];
 // アクセサリー：ぜんぶ かさなって きく（もとの はやさに たし算）
 const GEAR=[{n:'スポーツリボン',e:'🎀',a:5,p:200},{n:'スポーツウォッチ',e:'⌚',a:5,p:3000},{n:'かぜの サングラス',e:'🕶️',a:8,p:60000},{n:'ヒーローマフラー',e:'🧣',a:10,p:2e6},{n:'いなずまの ゆびわ',e:'💍',a:12,p:2e9},{n:'チャンピオンメダル',e:'🏅',a:15,p:2e12}];
 // ジェムきょうか：リバースしても のこる
 const UPS={money:{n:'おかねアップ',e:'💰',d:'もらえる おかね +10%',max:20,c:l=>5+3*l},luck:{n:'ラッキー',e:'🍀',d:'レアな ペットが でやすくなる',max:10,c:l=>10+8*l},
  spd:{n:'スピードの そしつ',e:'⚡',d:'もとの はやさ +3%',max:10,c:l=>8+6*l},bag:{n:'まほうの ポケット',e:'🎒',d:'もてる たまご +1こ',max:2,c:l=>40+80*l},rain:{n:'にじの よびごえ',e:'🌈',d:'にじいろたまごが 10% はやく でる',max:5,c:l=>15+15*l}};
-const ACH_G=[5,10,20,40,80], RB_GEM=10, FUSE_MUL=5, BOOST={t:3,m:1.3,back:18};
-const TM_MAX=20, TR_MAX=50, SLOT0=4, SLOT_MAX=20, BAG_P=[1500,60000];
-const tmCost=l=>Math.floor(40*1.75**l), slotCost=n=>Math.floor(150*2.1**(n-SLOT0)), trNeed=l=>Math.floor(15*1.13**l);
+const ACH_G=[5,10,20,40,80,120], RB_GEM=10, FUSE_MUL=5, BOOST={t:3,m:1.3,back:18};
+const TM_MAX=100, TR_MAX=50, SLOT0=4, SLOT_MAX=20, BAG_P=[1500,60000];
+// トレッドミル：Lv20までは +4%ずつ、そのあとは +2%ずつ（ねだんの上がりかたも ゆるやか）
+const tmAdd=l=>Math.min(l,20)*4+Math.max(0,l-20)*2;
+const tmCost=l=>Math.floor(40*1.75**Math.min(l,20)*1.33**Math.max(0,l-20)), slotCost=n=>Math.floor(150*2.1**(n-SLOT0)), trNeed=l=>Math.floor(15*1.13**l);
 const ST={
  mill:{x:180,y:250,n:'トレッドミル'},nest:{x:500,y:230,n:'たまごを わる'},shop:{x:820,y:240,n:'スピードショップ'},
  rb:{x:500,y:520,n:'リバース'},
@@ -184,7 +192,7 @@ const RB_MAX=20,rbNeed=n=>3e6*3**n,rbMul=()=>2**S.rb,rbOK=()=>S.rb<RB_MAX&&S.lif
 // ミッション：t をこえるごとに ACH_G の ジェムがもらえる
 const ACH=[
  {id:'egg',n:'たまごどろぼう',e:'🥚',d:'たまごを もちかえる',u:'こ',v:()=>S.stats.egg,t:[5,25,100,300,1000]},
- {id:'best',n:'たんけんか',e:'🗺️',d:'おくの ステージから もちかえる',u:'ステージ',v:()=>S.stats.best,t:[2,5,8,12,15]},
+ {id:'best',n:'たんけんか',e:'🗺️',d:'おくの ステージから もちかえる',u:'ステージ',v:()=>S.stats.best,t:[2,5,8,12,15,20]},
  {id:'dex',n:'ペットはかせ',e:'📖',d:'ずかんを うめる',u:'しゅるい',v:()=>Object.keys(S.dex).length,t:[10,20,30,40,50]},
  {id:'fuse',n:'がったいマスター',e:'🧪',d:'ペットを がったいする',u:'かい',v:()=>S.stats.fuse,t:[1,5,20,50,150]},
  {id:'shiny',n:'キラキラはかせ',e:'✨',d:'キラキラペットを あつめる',u:'しゅるい',v:()=>Object.keys(S.shiny).length,t:[1,5,15,30,50]},
@@ -222,7 +230,7 @@ function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}c
 /* ===== 計算 ===== */
 const itemMul=()=>Math.max(1,...ITEMS.map((it,i)=>S.items[i]?it.m:1));
 const gearAdd=()=>GEAR.reduce((a,q,i)=>a+(S.gear[i]?q.a:0),0);
-const mult=()=>(1+S.mill*.04+S.tr*.01+gearAdd()/100+S.up.spd*.03)*itemMul();
+const mult=()=>(1+tmAdd(S.mill)/100+S.tr*.01+gearAdd()/100+S.up.spd*.03)*itemMul();
 const moneyMul=()=>rbMul()*(1+S.up.money*.1), bagMax=()=>S.bag+S.up.bag, petN=p=>(p.s?'キラキラ':'')+PETS[p.k].n;
 const gain=n=>{S.money+=n;S.life+=n};
 const petInc=p=>PETS[p.k].i*ZONES[p.z].mul*(p.s?FUSE_MUL:1)*moneyMul();
@@ -312,6 +320,11 @@ const obS=z=>spr('ob'+z,130,150,g=>{
   if(z===11){poly([[-50,60],[-44,4],[-28,-14],[-14,10],[-4,-60],[14,-60],[26,0],[40,-20],[52,60]],'#b05cff','#2a0f66');poly([[-4,-60],[4,-20],[0,60],[-22,60],[-14,10]],'#7dfff0');poly([[40,-20],[42,60],[26,60],[26,0]],'#ff9df0')}
   if(z===12){rr(-34,-34,68,96,4,'#3b2a44','#12060f');for(const x of[-38,-10,18])rr(x,-56,20,28,3,'#3b2a44','#12060f');rr(-12,-14,24,34,12,'#ff3d5e','#12060f');rr(-14,34,28,28,10,'#12060f')}
   if(z===13){rr(-9,20,18,42,4,'#7a4a1e','#3a200a');circ(0,-16,44,'#3a200a');circ(0,-16,39,'#ffd36a');circ(0,-16,31,'#fff8e4');ln([[0,-16],[0,-38]],NAVY,6);ln([[0,-16],[15,-8]],NAVY,6);circ(0,-16,5,'#ff3d5e')}
+  if(z===15){rr(-32,-60,64,122,5,'#1a1040','#ff3dbb');for(let i=0;i<5;i++)for(let j=0;j<3;j++)rr(-23+j*17,-50+i*20,11,12,2,(i+j)%3?'#3df5ff':'#ffe94a');rr(-14,44,28,18,3,'#ff3dbb')}
+  if(z===16){ln([[0,60],[0,-58]],'#5a2a14',9);ln([[-34,-52],[34,-52]],'#5a2a14',9);for(const x of[-30,30]){ln([[x,-50],[x,-34]],'#5a2a14',4);oval(x,-8,23,29,'#7a120c');oval(x,-8,19,25,'#ff4a36');rr(x-19,-13,38,9,2,'#ffe08a');rr(x-10,-39,20,8,2,NAVY);rr(x-10,15,20,8,2,NAVY)}}
+  if(z===17){rr(-52,14,48,48,7,'#ff5a5a',NAVY,5);rr(4,14,48,48,7,'#3f8cff',NAVY,5);rr(-24,-38,48,48,7,'#ffd931',NAVY,5);star(0,-14,17,'#fff',g);circ(-28,38,11,'#fff');poly([[28,26],[40,50],[16,50]],'#fff')}
+  if(z===18){for(const [q,c] of[[56,'rgba(255,138,31,.35)'],[46,'#ff8a1f'],[38,'#ffd76a'],[31,'#07040f']])oval(0,0,q,q*.86,c);g.strokeStyle='#fff3c4';g.lineWidth=5;g.beginPath();g.ellipse(0,2,60,13,-.25,-.2,3.4);g.stroke()}
+  if(z===19){poly([[-46,60],[-34,26],[-10,16],[22,18],[42,34],[50,60]],'#9a93b8','#4a3d78');poly([[-7,24],[-7,-22],[7,-22],[7,24]],'#eaf6ff','#4a3d78');rr(-25,-32,50,12,5,'#ffd931','#8a5200');rr(-5,-58,10,28,4,'#7a3cff','#3a1688');circ(0,-60,8,'#ff3d81')}
   if(z===14){rr(-40,44,80,18,4,'#fff3b0','#8a5200');rr(-26,-36,52,82,3,'#ffe98a','#8a5200');for(const x of[-14,0,14])rr(x-3,-30,6,70,3,'#e0a21a');rr(-38,-52,76,18,6,'#fff3b0','#8a5200');circ(0,-60,9,'#ff3d5e')}
   if(z===4){circ(0,-2,44,'#ff6fb5');G.save();G.beginPath();G.arc(0,-2,44,0,7);G.clip();rr(-50,-24,100,12,6,'#ffa3d2');rr(-50,8,100,14,6,'#d9489a');G.restore();g.strokeStyle='#ffe45c';g.lineWidth=8;g.beginPath();g.ellipse(0,0,60,16,-.25,-.35,3.5);g.stroke()}});
 
@@ -396,7 +409,7 @@ function update(dt){
   let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),iy=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
   const kl=Math.hypot(ix,iy);if(kl){ix/=kl;iy/=kl}else if(Math.hypot(joy.x,joy.y)>.15){ix=joy.x;iy=joy.y}
   if(P.stun>0)ix=iy=0;
-  let sp=pxs(mult())*(P.dash>0?1.8:1)*(P.boost>0?BOOST.m:1);if(P.y>40)sp=Math.min(sp,P.dash>0?620:400);
+  let sp=pxs(mult()*(P.boost>0?BOOST.m:1))*(P.dash>0?1.8:1);if(P.y>40)sp=Math.min(sp,P.dash>0?620:400);
   const z=zoneOf(P.y),ac=1-Math.exp(-dt*(z===2?5:16)); // ひょうざんは すべる
   P.vx=lerp(P.vx,ix*sp,ac);P.vy=lerp(P.vy,iy*sp,ac);
   const sv=Math.hypot(P.vx,P.vy),st=Math.max(1,Math.ceil(sv*dt/14));
@@ -413,7 +426,7 @@ function update(dt){
   // トレッドミル
   P.mill=S.mill>0&&P.y>0&&Math.abs(P.x-ST.mill.x)<46&&Math.abs(P.y-ST.mill.y)<74;
   if(P.mill&&!ix&&!iy){P.x=lerp(P.x,ST.mill.x,ac);P.y=lerp(P.y,ST.mill.y+6,ac);P.dir=-Math.PI/2}
-  P.ph+=dt*(P.mill?15+S.mill*.5:Math.min(26,sv*.055));
+  P.ph+=dt*(P.mill?Math.min(28,15+S.mill*.5):Math.min(26,sv*.055));
   if(P.mill){if(Math.random()<dt*16){fx.push({x:P.x+R(-34,34),y:P.y+R(-10,30),vx:0,vy:260,k:'l',c:'#fff',r:22,l:.3,t:.3});if(S.tr<TR_MAX)fx.push({x:P.x+R(-30,30),y:P.y-60,vx:0,vy:-190,k:'s',c:'#6dffc4',r:9,l:.55,t:.55})}
     if(S.tr<TR_MAX){S.xp+=dt*(1+S.mill*.6);while(S.tr<TR_MAX&&S.xp>=trNeed(S.tr)){S.xp-=trNeed(S.tr);S.tr++;S.stats.tr=Math.max(S.stats.tr,S.tr);sfx.lv();floatT('スピードアップ！',P.x,P.y-90,'#6dffc4',26);burst(P.x,P.y-30,['#6dffc4','#fff'],12)}}
     millT+=dt;if(millT>=1){millT-=1;gain(millCoin());floatT('+'+yen(millCoin())+'G',P.x+70,P.y-40);sfx.coin(.05)}}
@@ -466,7 +479,7 @@ function goal(){
 
 /* ===== びょうが ===== */
 const trailC=()=>['#bfeaff','#ff7ab0','#4fe0ff','#ffe45c','#ff8a3c','#6dffc4','#cf9bff',`hsl(${T*200%360},100%,72%)`].at(Math.min(S.items.lastIndexOf(1)+1,7));
-const star=(x,y,r,c)=>{X.fillStyle=c;X.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.32:r;X.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}X.fill()};
+const star=(x,y,r,c,g=X)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.32:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()};
 function drawTrail(){const c=trailC(),sv=Math.hypot(P.vx,P.vy);
   for(const g of ghost){X.globalAlpha=g.l*1.7;const h=c.startsWith('hsl')?`hsl(${Math.floor(T*200%360/30)*30},100%,72%)`:c;put(spr('gh'+h,60,110,()=>{circ(0,-14,23,h);rr(-24,4,48,34,12,h);rr(-16,30,32,18,6,h)}),g.x,g.y-48,.75+g.l*.7)}
   if(sv>235){const ux=P.vx/sv,uy=P.vy/sv,L=Math.min(260,sv*.24);X.lineCap='round';for(let i=0;i<7;i++){const o=(i-3)*11,j=20+(Math.sin(T*31+i*2.4)+1)*26,x=P.x-uy*o-ux*j,y=P.y-38+ux*o-uy*j;X.globalAlpha=.75;X.strokeStyle=i%2?'#fff':c;X.lineWidth=i%2?3:5;X.beginPath();X.moveTo(x,y);X.lineTo(x-ux*L*(.6+.4*Math.sin(i*5+T*20)),y-uy*L*(.6+.4*Math.sin(i*5+T*20)));X.stroke()}}
@@ -530,7 +543,7 @@ function drawDeco(d){if(d.k===9){put(obS(d.z),d.x,d.y);return}
   else if(d.z===2){oval(x,y,18+k*24,7+k*8,'#fff')}
   else if(d.z===3){if(k<.3){oval(x,y,40,17,'#4b1a1f');oval(x,y,34,13,'#ff6a1f');oval(x-6+Math.sin(T*2+x)*5,y,14,5,'#ffd24a')}else circ(x,y,4+k*4,'#5b2320')}
   else if(d.z===5){X.strokeStyle='#bfefff';X.lineWidth=3;X.beginPath();X.arc(x,y+(calm?0:Math.sin(T*2+x)*8),5+k*10,0,7);X.stroke()}
-  else{const r=2+k*3+(calm?0:Math.sin(T*3+x)*1.2);circ(x,y,Math.max(1,r),k<.3?(d.z===14?'#ff7a1a':'#ffe45c'):'#fff')}}
+  else{const r=2+k*3+(calm?0:Math.sin(T*3+x)*1.2);circ(x,y,Math.max(1,r),k<.3?(d.z===14?'#ff7a1a':d.z===19?'#ffb300':'#ffe45c'):d.z===19?'#c3a6ff':'#fff')}}
 function draw(){
   const vw=innerWidth,vh=innerHeight,k=cam.k,sx=shake?R(-1,1)*shake*26:0,sy=shake?R(-1,1)*shake*26:0;
   X.setTransform(dpr,0,0,dpr,0,0);X.translate(vw/2+sx,vh/2+sy);X.scale(k,k);X.translate(-cam.x,-cam.y);
@@ -578,7 +591,8 @@ const row=(ic,n,d,b)=>`<div class="row"><div class="ic">${ic}</div><div><strong>
 const buyB=(id,p,own)=>own?`<button disabled>${own}</button>`:`<button class="go" data-buy="${id}" data-p="${p}">${yen(p)}G</button>`;
 function renderPanel(){let h='';
   if(panel==='mill'){const m=S.mill>=TM_MAX;
-    h=row('🏃',S.mill?`トレッドミル Lv.${S.mill}`:'トレッドミルを おく',m?'さいだいレベル！':`もとの はやさ +4%${S.mill?'':'・うえで はしれるようになる'}`,buyB('mill',tmCost(S.mill),m&&'MAX'));
+    h=row('🏃',S.mill?`トレッドミル Lv.${S.mill}/${TM_MAX}`:'トレッドミルを おく',m?'さいだいレベル！':`もとの はやさ +${tmAdd(S.mill+1)-tmAdd(S.mill)}%${S.mill?`（いま ぜんぶで +${tmAdd(S.mill)}%）`:'・うえで はしれるようになる'}`,buyB('mill',tmCost(S.mill),m&&'MAX'));
+    if(S.mill&&!m)h+=`<div class="btnrow"><button class="go" data-buy="mills" data-p="${tmCost(S.mill)}">かえるだけ まとめて かう</button></div>`;
     h+=`<p>れんしゅうレベル ${S.tr}/${TR_MAX}（はやさ +${S.tr}%）</p><div class="bar"><i style="width:${S.tr>=TR_MAX?100:S.xp/trNeed(S.tr)*100}%"></i></div><p>${S.mill?`マシンの うえに のると、まいびょう ${yen(millCoin())}Gと スピードゲージが たまるよ。`:'かうと、うえで はしって おかねと スピードゲージを ためられるよ。'}</p>`}
   if(panel==='shop'){h=ITEMS.map((it,i)=>row(it.e,it.n,`はやさ ${it.m}ばい（ずっと）`,buyB('i'+i,it.p,S.items[i]&&'もってる'))).join('');
     h=`<p>いまの はやさ ×${mult().toFixed(2)}</p><h3>くつ・のりもの</h3><p>いちばん つよい 1つが きくよ。</p>${h}<h3>アクセサリー</h3><p>かえば かうほど ぜんぶ かさなるよ。</p>`+GEAR.map((q,i)=>row(q.e,q.n,`もとの はやさ +${q.a}%（ずっと）`,buyB('g'+i,q.p,S.gear[i]&&'もってる'))).join('')}
@@ -609,6 +623,7 @@ function fuse(k){const t=trio(k);if(!t)return;const p=fused(k);t.forEach(([,i])=
 function refreshBuy(){document.querySelectorAll('[data-buy]').forEach(b=>{b.disabled=S.money<+b.dataset.p})}
 function buy(id){const pay=p=>S.money>=p&&(S.money-=p,true);let ok=false;
   if(id==='mill'&&S.mill<TM_MAX&&pay(tmCost(S.mill))){S.mill++;ok='トレッドミルが Lv.'+S.mill+' に なった！'}
+  else if(id==='mills'){const a=S.mill;while(S.mill<TM_MAX&&pay(tmCost(S.mill)))S.mill++;if(S.mill>a)ok=`トレッドミルが Lv.${S.mill} に なった！（+${S.mill-a}）`}
   else if(id==='slot'&&S.slots<SLOT_MAX&&pay(slotCost(S.slots))){S.slots++;S.pets.push(null);ok='ペットの ばしょが ふえた！'}
   else if(id==='bag'&&S.bag<3&&pay(BAG_P[S.bag-1])){S.bag++;ok=`たまごを ${S.bag}こ もてるように なった！`}
   else if(id[0]==='i'){const i=+id[1];if(!S.items[i]&&pay(ITEMS[i].p)){S.items[i]=1;ok=`スピード ×${mult().toFixed(2)} に なった！`}}
